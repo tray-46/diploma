@@ -24,7 +24,7 @@ class Post(models.Model):
     content = models.TextField(verbose_name="Content", help_text="Enter a content of the post")
     author = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="posts",
                                verbose_name="Author", help_text="Author of the post")
-    price = models.PositiveIntegerField(default=0, verbose_name="Price",
+    price = models.DecimalField(default=0, max_digits=8, decimal_places=2, verbose_name="Price",
                                         help_text="Enter a price of access to this post")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Created")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Updated")
