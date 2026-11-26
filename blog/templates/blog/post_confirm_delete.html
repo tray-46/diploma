@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Sky.Blog{% endblock %}
+
+{% block content %}
+<h1>Удаление</h1>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h3 class="my-3">Вы действительно хотите удалить "{{ post.title }}"?</h3>
+    <div class="form-group">
+        <button class="btn btn-lg btn-block btn-outline-primary w-auto" type="submit">Удалить</button>
+        <a class="btn btn-lg btn-block btn-outline-primary w-auto ms-2" role="button"
+           href="{{ request.META.HTTP_REFERER|default:'/blog/' }}">Отмена</a>
+    </div>
+</form>
+
+{% endblock %}
