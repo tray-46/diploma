@@ -2,6 +2,9 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from phonenumber_field.modelfields import PhoneNumberField
 
+from django.contrib.auth.validators import UnicodeUsernameValidator
+from django.utils.translation import gettext_lazy as _
+
 
 # Create your models here.
 class User(AbstractUser):
@@ -24,7 +27,18 @@ class User(AbstractUser):
         date_joined: (DateTimeField)
         last_login: (DateTimeField)
     """
-    phone = PhoneNumberField(unique=True, verbose_name="Номер телефона", help_text="Введите Ваш номер телефона")
+    username_validator = UnicodeUsernameValidator()
+
+    phone = PhoneNumberField(region="RU", unique=True, verbose_name="Номер телефона", help_text="Введите Ваш номер телефона")
+    username = models.CharField(
+        _("username"),
+        max_length=150,
+        help_text=_(
+            "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only."
+        ),
+        validators=[username_validator],
+    )
+
 
     USERNAME_FIELD = "phone"
     REQUIRED_FIELDS = ["username",]

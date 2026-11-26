@@ -3,18 +3,19 @@
 {% block title %}Аутентификация{% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="col-6">
-        <h2>Вход на сайт</h2>
-        <div class="card">
-            <div class="card-body">
-                <form method="POST">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-primary">Войти</button>
-                    <a class="btn btn-primary" href="#" onclick="window.history.back()">Отмена</a>
-                </form>
-            </div>
+<div class="container d-flex justify-content-center align-items-center">
+    <div class="card shadow-sm w-100 mt-5" style="max-width: 400px;">
+        <div class="card-body p-4">
+            <h3 class="card-title text-center mb-4">Sign In</h3>
+
+            <form method="POST">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">Sign In</button>
+                    <a class="btn btn-primary flex-fill" onclick="window.history.back()">Cancel</a>
+                </div>
+            </form>
         </div>
     </div>
 </div>
