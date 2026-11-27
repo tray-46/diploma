@@ -8,14 +8,12 @@ User = get_user_model()
 
 def user_directory_path(instance, filename):
     """Determine the path of the user directory for posts covers upload"""
-    return f"covers/{instance.id}/{filename}"
+    return f"covers/{instance.author.id}/{filename}"
 
 
 class Post(models.Model):
     """
     Represent a post
-
-
     """
 
     title = models.CharField(max_length=250, verbose_name="Title", help_text="Enter a title for the post")
