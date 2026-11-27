@@ -9,6 +9,7 @@
     <title>{% block title %}Sky.Blog{% endblock %}</title>
     <link href="{% static 'images/favicon.bmp' %}" type="image/png" rel="icon">
     <link href="{% static 'css/bootstrap.min.css' %}" type="text/css" rel="stylesheet">
+    {% block additional_styles %}{% endblock %}
 </head>
 <body class="min-vh-100 d-flex flex-column justify-content-between">
 {% include "includes/inc_menu.html" %}

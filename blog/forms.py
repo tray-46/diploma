@@ -27,6 +27,6 @@ class PostForm(forms.ModelForm):
 
     def clean_price(self) -> Decimal:
         price: Decimal = self.cleaned_data["price"]
-        if price and not .50 < price < 1000000:
+        if price and not 0.50 < price < 1000000:
             raise forms.ValidationError("Price cannot be less than 0")
         return price

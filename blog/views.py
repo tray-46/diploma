@@ -1,24 +1,20 @@
 import os
 from typing import Any
 
+import stripe
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import redirect_to_login
 from django.db.models import QuerySet
-from django.http import HttpRequest, HttpResponseBase
-from django.urls import reverse_lazy, reverse
+from django.http import HttpRequest, HttpResponse, HttpResponseBase
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import TemplateView, DetailView, ListView
+from django.views.decorators.csrf import csrf_exempt
+from django.views.generic import DetailView, ListView, TemplateView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 
-from django.shortcuts import redirect, get_object_or_404
 from blog.forms import PostForm
-from blog.models import Post, Payment
-
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
-
-import stripe
-
+from blog.models import Payment, Post
 from blog.services import create_checkout_session
 
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
@@ -150,9 +146,7 @@ def stripe_webhook(request):
     event = None
 
     try:
-        event = stripe.Webhook.construct_event(
-            payload, sig_header, endpoint_secret
-        )
+        event = stripe.Webhook.construct_event(payload, sig_header, endpoint_secret)
     except (ValueError, stripe.error.SignatureVerificationError) as e:
         return HttpResponse({"error": str(e)}, status=400)
 
@@ -166,4 +160,4 @@ def stripe_webhook(request):
             except Payment.DoesNotExist:
                 pass
 
-    return  HttpResponse(status=200)
+    return HttpResponse(status=200)

@@ -1,14 +1,13 @@
+from django.contrib.auth import login
 from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView
-from django.contrib.auth import login
-
 from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-
 from django.views.generic.edit import CreateView
 
 from .forms import LoginForm, RegisterForm
+
 
 # Create your views here.
 class RegisterView(CreateView):

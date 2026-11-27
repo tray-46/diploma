@@ -1,4 +1,5 @@
 import os
+
 import requests
 import stripe
 from django.contrib.auth import get_user_model
@@ -10,6 +11,7 @@ STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
 stripe.api_key = STRIPE_SECRET_KEY
 
 User = get_user_model()
+
 
 def create_payment_intent(amount_cents: int, currency: str = "usd"):
     url = "https://api.stripe.com/v1/payment_intents"
@@ -36,6 +38,7 @@ def create_payment_intent(amount_cents: int, currency: str = "usd"):
     print("Created Payment Intent:", payment_intent["id"], "status:", payment_intent["status"])
     return payment_intent
 
+
 def create_checkout_session(user_id: int, post: Post, post_url: str) -> Session:
     try:
         checkout_session = stripe.checkout.Session.create(
@@ -43,9 +46,7 @@ def create_checkout_session(user_id: int, post: Post, post_url: str) -> Session:
                 {
                     "price_data": {
                         "currency": "usd",
-                        "product_data": {
-                            "name": "payment for post"
-                        },
+                        "product_data": {"name": "payment for post"},
                         "unit_amount": int(post.price * 100),
                     },
                     "quantity": 1,
@@ -57,7 +58,7 @@ def create_checkout_session(user_id: int, post: Post, post_url: str) -> Session:
             metadata={
                 "user_id": user_id,
                 "post_id": post.id,
-            }
+            },
         )
     except stripe.error.StripeError as e:
         print(e)

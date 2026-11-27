@@ -1,7 +1,7 @@
-from django.contrib.auth import get_user_model
-from django.test import TestCase, RequestFactory
-from django.urls import reverse
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.test import RequestFactory, TestCase
+from django.urls import reverse
 
 from blog.models import Post
 from blog.views import PostListView
@@ -42,9 +42,13 @@ class PostListViewTests(TestCase):
         self.user.save()
 
         for i in range(1, 8):
-            Post.objects.create(title=f"Post {i}", cover=f"covers/{self.user.id}/{i}.png", content=f"Content {i}",
-                                author=self.user,
-                                price=i)
+            Post.objects.create(
+                title=f"Post {i}",
+                cover=f"covers/{self.user.id}/{i}.png",
+                content=f"Content {i}",
+                author=self.user,
+                price=i,
+            )
 
         self.url = reverse("blog:post-list")
 
@@ -75,12 +79,22 @@ class PostListViewUnitTests(TestCase):
         self.user.set_password("user1")
         self.user.save()
 
-        self.post_old = Post.objects.create(title="Old Post", cover=f"covers/{self.user.id}/1.png", content=f"Content",
-                                            author=self.user,
-                                            price=0, created_at="2026-11-01")
-        self.post_new = Post.objects.create(title="New Post", cover=f"covers/{self.user.id}/2.png", content=f"Content",
-                                            author=self.user,
-                                            price=0, created_at="2026-11-15")
+        self.post_old = Post.objects.create(
+            title="Old Post",
+            cover=f"covers/{self.user.id}/1.png",
+            content="Content",
+            author=self.user,
+            price=0,
+            created_at="2026-11-01",
+        )
+        self.post_new = Post.objects.create(
+            title="New Post",
+            cover=f"covers/{self.user.id}/2.png",
+            content="Content",
+            author=self.user,
+            price=0,
+            created_at="2026-11-15",
+        )
         self.url = reverse("blog:post-list")
 
     def test_queryset_order(self):
@@ -104,10 +118,20 @@ class MyPostListViewTests(TestCase):
         self.user2.save()
 
         for i in range(1, 6):
-            Post.objects.create(title=f"Post {i}", cover=f"covers/{self.user1.id}/{i}.png", content=f"Content {i}",
-                                author=self.user1, price=i)
-            Post.objects.create(title=f"Post {i}", cover=f"covers/{self.user2.id}/{i}.png", content=f"Content {i}",
-                                author=self.user2, price=i)
+            Post.objects.create(
+                title=f"Post {i}",
+                cover=f"covers/{self.user1.id}/{i}.png",
+                content=f"Content {i}",
+                author=self.user1,
+                price=i,
+            )
+            Post.objects.create(
+                title=f"Post {i}",
+                cover=f"covers/{self.user2.id}/{i}.png",
+                content=f"Content {i}",
+                author=self.user2,
+                price=i,
+            )
 
         self.url = reverse("blog:my-post-list")
 
@@ -149,12 +173,22 @@ class MyPostListViewUnitTests(TestCase):
         self.user.set_password("user1")
         self.user.save()
 
-        self.post_old = Post.objects.create(title="Old Post", cover=f"covers/{self.user.id}/1.png", content=f"Content",
-                                            author=self.user,
-                                            price=0, created_at="2026-11-01")
-        self.post_new = Post.objects.create(title="New Post", cover=f"covers/{self.user.id}/2.png", content=f"Content",
-                                            author=self.user,
-                                            price=0, created_at="2026-11-15")
+        self.post_old = Post.objects.create(
+            title="Old Post",
+            cover=f"covers/{self.user.id}/1.png",
+            content="Content",
+            author=self.user,
+            price=0,
+            created_at="2026-11-01",
+        )
+        self.post_new = Post.objects.create(
+            title="New Post",
+            cover=f"covers/{self.user.id}/2.png",
+            content="Content",
+            author=self.user,
+            price=0,
+            created_at="2026-11-15",
+        )
         self.url = reverse("blog:my-post-list")
 
     def test_queryset_order(self):
