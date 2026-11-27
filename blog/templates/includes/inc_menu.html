@@ -14,10 +14,10 @@
 
                 {% url 'blog:post-list'  as post_list_url %}
                 <li class="nav-item"><a class="nav-link {% if request.path == post_list_url %}active{% endif %}" href="{{ post_list_url }}">Main page</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">My blog</a></li>
-
 
                 {% if user.is_authenticated %}
+                {% url 'blog:my-post-list'  as my_post_list_url %}
+                <li class="nav-item"><a class="nav-link {% if request.path == my_post_list_url   %}active{% endif %}" href="{{ my_post_list_url }}">My blog</a></li>
                 <li hidden class="nav-item"><a class="nav-link" href="#">Profile</a></li>
 
                 <li class="nav-item">
@@ -26,7 +26,6 @@
                         <button class="btn nav-link" type="submit">Logout</button>
                     </form>
                 </li>
-
                 {% else %}
                 {% url 'users:login' as login_url %}
                 <li class="nav-item"><a class="nav-link {% if request.path == login_url %}active{% endif %}" aria-current="page" href="{{ login_url }}">Sign
@@ -36,13 +35,11 @@
                     Up</a></li>
                 {% endif %}
 
-
                 <!-- Button trigger modal -->
                 <li hidden class="nav-item">
                     <button type="button" class="nav-link" data-bs-toggle="modal" data-bs-target="#loginModal">Login
                     </button>
                 </li>
-
             </ul>
         </div>
     </div>
