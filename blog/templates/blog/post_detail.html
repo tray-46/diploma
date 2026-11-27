@@ -3,9 +3,9 @@
 {% block title %}Sky.Blog{% endblock %}
 
 {% block content %}
-<div class="row mt-5">
-    <div class="col-10">
-        <div class="ratio ratio-1x1">
+<div class="row">
+    <main class="col-md-8 mt-3">
+        <div class="ratio" style="--bs-aspect-ratio: 50%;">
             {% if post.cover %}
             <img class="img-thumbnail" style="object-fit: cover;" src="{{ post.cover.url }}"
                  alt="{{ post.title }}">
@@ -18,9 +18,37 @@
             </svg>
             {% endif %}
         </div>
-        <div>
+        <div class="MT-3">
+            {% if user == post.author or post.price == 0 or is_paid %}
             {{ post.content }}
+            {% elif request.GET.payment == "success" %}
+            <h3>You will get access to content after payment confirmation.</h3>
+            <h3>Please refresh page a bit later.</h3>
+            {% else %}
+            <h3>This is a paid content.</h3>
+            <h4>Make payment to gain access.</h4>
+            {% endif %}
         </div>
-    </div>
+    </main>
+    <aside class="col-md-4 mt-3">
+        <div class="position-sticky top-0 pt-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Actions:</h5>
+                    <div class="d-flex flex-column gap-1 p-3">
+                        {% if not user == post.author and not is_paid %}
+                        <form action="{% url 'blog:post-payment' post.pk %}" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button class="btn btn-outline-secondary btn-lg w-100" type="submit">Pay</button>
+                        </form>
+                        {% endif %}
+                        <a class="btn btn-outline-secondary btn-lg w-100" role="button"
+                           href="{% url 'blog:post-list' %}?page={{ page }}">Back</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
 </div>
 {% endblock %}
