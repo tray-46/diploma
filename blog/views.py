@@ -1,13 +1,16 @@
 import os
 from typing import Any
 
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.views import redirect_to_login
 from django.db.models import QuerySet
-from django.http import HttpResponse, HttpRequest, HttpResponseBase
+from django.http import HttpRequest, HttpResponseBase
 from django.urls import reverse_lazy, reverse
+from django.views import View
 from django.views.generic import TemplateView, DetailView, ListView
-from django.views.generic.edit import CreateView, DeleteView, FormView, UpdateView
+from django.views.generic.edit import CreateView, DeleteView, UpdateView
 
-from django.shortcuts import redirect
+from django.shortcuts import redirect, get_object_or_404
 from blog.forms import PostForm
 from blog.models import Post, Payment
 
@@ -15,6 +18,8 @@ from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
 import stripe
+
+from blog.services import create_checkout_session
 
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
 
@@ -37,14 +42,55 @@ class PostListView(ListView):
         return Post.objects.all().order_by("-created_at")
 
 
+class MyPostListView(LoginRequiredMixin, ListView):
+    model = Post
+    template_name = "blog/my_post_list.html"
+    paginate_by = 4
+
+    def get_queryset(self) -> QuerySet[Post]:
+        return Post.objects.all().filter(author=self.request.user).order_by("-created_at")
+
+
 class PostDetailView(DetailView):
     model = Post
 
+    def check_payment(self):
+        user = self.request.user
+        if user.is_authenticated:
+            return Payment.objects.filter(user=user.pk, post=self.object.pk, is_success=True).exists()
+        return False
 
-class PostCreateView(CreateView):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context["page"] = self.request.GET.get("page", 1)
+        post = self.object
+
+        if post.price > 0:
+            is_paid = self.check_payment()
+            context["is_paid"] = is_paid
+
+        return context
+
+
+class MyPostDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
+    model = Post
+    template_name = "blog/my_post_detail.html"
+
+    def test_func(self) -> bool:
+        obj = self.get_object()
+        return obj.author == self.request.user
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context["page"] = self.request.GET.get("page", 1)
+
+        return context
+
+
+class PostCreateView(LoginRequiredMixin, CreateView):
     model = Post
     form_class = PostForm
-    success_url = reverse_lazy("blog:post-list")
+    success_url = reverse_lazy("blog:my-post-list")
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
@@ -52,21 +98,48 @@ class PostCreateView(CreateView):
         return context
 
     def form_valid(self, form: PostForm) -> HttpResponse:
-        form.instance.owner = self.request.user
+        form.instance.author = self.request.user
         return super().form_valid(form)
 
 
-class PostUpdateView(UpdateView):
+class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Post
     form_class = PostForm
 
+    def test_func(self) -> bool:
+        obj = self.get_object()
+        return obj.author == self.request.user
+
     def get_success_url(self) -> str:
-        return reverse("blog:post-detail", kwargs={"pk": self.object.pk})
+        return reverse("blog:my-post-detail", kwargs={"pk": self.object.pk})
 
 
-class PostDeleteView(DeleteView):
+class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Post
-    success_url = reverse_lazy("blog:post-list")
+    success_url = reverse_lazy("blog:my-post-list")
+
+    def test_func(self) -> bool:
+        obj = self.get_object()
+        return obj.author == self.request.user
+
+
+class CreatePaymentView(LoginRequiredMixin, View):
+    def handle_no_permission(self):
+        post_id = self.kwargs["pk"]
+        redirect_url = reverse("blog:post-detail", kwargs={"pk": post_id})
+        return redirect_to_login(redirect_url, self.get_login_url(), self.get_redirect_field_name())
+
+    def post(self, request, *args, **kwargs):
+        post_id = self.kwargs["pk"]
+        post = get_object_or_404(Post, pk=post_id)
+        user_id = request.user.id
+        post_url = request.build_absolute_uri(reverse("blog:post-detail", kwargs={"pk": post_id}))
+
+        checkout_session = create_checkout_session(user_id, post, post_url)
+
+        Payment.objects.create(user_id=user_id, post=post, checkout_session=checkout_session.id)
+
+        return redirect(checkout_session.url, code=300)
 
 
 @csrf_exempt
