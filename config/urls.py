@@ -28,6 +28,8 @@ urlpatterns: list[URLType] = [
     path("admin/", admin.site.urls),
     path("", include("blog.urls", namespace="blog")),
     path("users/", include("users.urls", namespace="users")),
+    path("auth/", include("djoser.urls")),
+    path("auth/", include("djoser.urls.jwt")),
 ]
 
 if settings.DEBUG:
