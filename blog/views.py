@@ -61,9 +61,17 @@ class PostDetailView(DetailView):
         context["page"] = self.request.GET.get("page", 1)
         post = self.object
 
+        is_paid = False
         if post.price > 0:
             is_paid = self.check_payment()
             context["is_paid"] = is_paid
+
+        if self.request.user == post.author or post.price == 0:
+            context["author_or_paid"] = True
+        elif is_paid:
+            context["author_or_paid"] = True
+        else:
+            context["author_or_paid"] = False
 
         return context
 

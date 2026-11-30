@@ -19,7 +19,7 @@
             {% endif %}
         </div>
         <div class="MT-3">
-            {% if user == post.author or post.price == 0 or is_paid %}
+            {% if author_or_paid %}
             {{ post.content }}
             {% elif request.GET.payment == "success" %}
             <h3>You will get access to content after payment confirmation.</h3>
@@ -36,7 +36,7 @@
                 <div class="card-body">
                     <h5 class="card-title">Actions:</h5>
                     <div class="d-flex flex-column gap-1 p-3">
-                        {% if not user == post.author and not is_paid %}
+                        {% if not author_or_paid %}
                         <form action="{% url 'blog:post-payment' post.pk %}" method="POST">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.path }}">
