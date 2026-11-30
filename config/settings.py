@@ -11,8 +11,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
-from pathlib import Path
 from datetime import timedelta
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -45,7 +45,6 @@ INSTALLED_APPS = [
     "phonenumber_field",
     "users",
     "blog",
-
     "rest_framework",
     "djoser",
     "rest_framework_simplejwt",
@@ -158,9 +157,7 @@ LOGIN_REDIRECT_URL = "blog:post-list"
 LOGOUT_REDIRECT_URL = "blog:index"
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-    ),
+    "DEFAULT_AUTHENTICATION_CLASSES": ("rest_framework_simplejwt.authentication.JWTAuthentication",),
 }
 
 SIMPLE_JWT = {
@@ -174,8 +171,7 @@ DJOSER = {
     "SEND_ACTIVATION_EMAIL": False,
 }
 
-CSRF_TRUSTED_ORIGINS = [
-    "127.0.0.1:8000",
-    "localhost:8000",
-]
-
+CORS_ALLOW_CREDENTIALS = os.getenv("CORS_ALLOW_CREDENTIALS", False) == "True"
+CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+CSRF_COOKIE_HTTPONLY = False
