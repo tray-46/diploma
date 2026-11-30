@@ -36,7 +36,7 @@ services:
     ports:
       - "80:80"
     volumes:
-      - static_data:/app/static/:ro
+      - static_data:/app/staticfiles/:ro
     restart: unless-stopped
     depends_on:
       - web

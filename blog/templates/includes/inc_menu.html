@@ -31,7 +31,7 @@
                 <li class="nav-item"><a class="nav-link {% if request.path == login_url %}active{% endif %}" aria-current="page" href="{{ login_url }}">Sign
                     In</a></li>
                 {% url 'users:register' as register_url %}
-                <li class="nav-item"><a class="nav-link {% if request.path == register_url %}active{% endif %}" aria-current="page" href="register_url">Sign
+                <li class="nav-item"><a class="nav-link {% if request.path == register_url %}active{% endif %}" aria-current="page" href="{% url 'users:register' %}">Sign
                     Up</a></li>
                 {% endif %}
 

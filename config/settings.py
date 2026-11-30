@@ -173,3 +173,9 @@ DJOSER = {
     "USER_CREATE_PASSWORD_RETYPE": True,
     "SEND_ACTIVATION_EMAIL": False,
 }
+
+CSRF_TRUSTED_ORIGINS = [
+    "127.0.0.1:8000",
+    "localhost:8000",
+]
+
