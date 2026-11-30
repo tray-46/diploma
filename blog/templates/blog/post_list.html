@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Sky.Blog{% endblock %}
+{% block additional_styles %}
+<style>
+    .bd-placeholder-img {
+      font-size: 1.125rem;
+      text-anchor: middle;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+    }
+
+    @media (min-width: 768px) {
+      .bd-placeholder-img-lg {
+        font-size: 3.5rem;
+      }
+    }
+</style>{% endblock %}
+
+{% block content %}
+<div class="row">
+        {% for post in post_list %}
+        <a class="text-decoration-none" href="{% url 'blog:post-detail' post.pk %}?page={{ page_obj.number }}">
+            <div class="card text-start my-1">
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        <div class="ratio ratio-1x1">
+                            {% if post.cover %}
+                            <img class="img-thumbnail card-img-top" style="object-fit: cover;"
+                                 src="{{ post.cover.url }}" alt="{{post.title}}">
+                            {% else %}
+                            <svg class="bd-placeholder-img card-img-top" width="100%" height="225"
+                                 xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder: Thumbnail"
+                                 preserveAspectRatio="xMidYMid slice" focusable="false"><title>Placeholder</title>
+                                <rect width="100%" height="100%" fill="#55595c"/>
+                                <text x="50%" y="50%" fill="#eceeef" dy=".3em">Thumbnail</text>
+                            </svg>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h2 class="card-title">{{ post.title }}</h2>
+                            <p class="card-text"><small class="text-muted">{{ post.created_at }}</small></p>
+                            {% if post.price > 0 %}
+                            <span class="badge badge-pill text-bg-success">Paid post: ${{ post.price }}</span>
+                            {% endif %}
+                            <p class="card-text fs-3">{{ post.content|truncatechars:100 }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="text-center fs-2 mt-5">
+            <h2>No posts available</h2>
+        </div>
+        {% endfor %}
+
+        {% if is_paginated %}
+        {% include "includes/inc_pagination.html" with page=blog_list %}
+        {% endif %}
+</div>
+{% endblock %}
