@@ -20,7 +20,7 @@
         </div>
         <div class="MT-3">
             {% if author_or_paid %}
-            {{ post.content }}
+            {{ post.rendered_content }}
             {% elif request.GET.payment == "success" %}
             <h3>You will get access to content after payment confirmation.</h3>
             <h3>Please refresh page a bit later.</h3>

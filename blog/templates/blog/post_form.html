@@ -2,6 +2,10 @@
 
 {% block title %}Sky.Blog{% endblock %}
 
+ {% block additional_styles %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markdown-text-editor@2/dist/markdown-text-editor.css">
+{% endblock %}
+
 {% block content %}
 {% if post %}
 <h1>Edit post</h1>
@@ -36,4 +40,10 @@
         </form>
     </div>
 </div>
+{% endblock %}
+{% block additional_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/markdown-text-editor"></script>
+<script>
+    new MarkdownEditor('.markdown-editor');
+</script>
 {% endblock %}

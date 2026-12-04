@@ -24,6 +24,7 @@ class PostForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs.update({"class": "form-control"})
+        self.fields["content"].widget.attrs.update({"class": "markdown-editor"})
 
     def clean_price(self) -> Decimal:
         price: Decimal = self.cleaned_data["price"]

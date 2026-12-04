@@ -1,3 +1,7 @@
+import markdown
+import bleach
+from django.utils.safestring import mark_safe
+
 from django.contrib.auth import get_user_model
 from django.db import models
 
@@ -5,8 +9,6 @@ User = get_user_model()
 
 
 # Create your models here.
-
-
 def user_directory_path(instance, filename):
     """Determine the path of the user directory for posts covers upload"""
     return f"covers/{instance.author.id}/{filename}"
@@ -40,6 +42,16 @@ class Post(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Created")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Updated")
+
+    def rendered_content(self):
+        html = markdown.markdown(self.content, extensions=['fenced_code', 'tables'])
+        return mark_safe(bleach.clean(
+            html,
+            tags=set(bleach.sanitizer.ALLOWED_TAGS) | set(
+                ['p', 'h1', 'h2', 'h3', 'pre', 'code', 'table', 'thead', 'tbody', 'tr',
+                 'th', 'td']),
+            strip=True
+        ))
 
 
 class Payment(models.Model):
