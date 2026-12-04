@@ -1,9 +1,12 @@
+from unittest.mock import Mock, patch
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, SimpleTestCase
 from django.urls import reverse
+from django.utils.safestring import SafeString
 
-from blog.models import Post
+from blog.models import Post, user_directory_path, Payment
 from blog.views import PostListView
 
 User = get_user_model()
@@ -198,3 +201,100 @@ class MyPostListViewUnitTests(TestCase):
 
         queryset = view.get_queryset()
         self.assertEqual(list(queryset), [self.post_new, self.post_old])
+
+
+class PostMethodsTests(SimpleTestCase):
+
+    def test_markdown(self):
+        ms_text = (
+            "# Title\n\n"
+            "**Bold**\n\n"
+            "```\ncode block\n```\n\n"
+            "| Col1 | Col2 |\n"
+            "| ---- | ---- |\n"
+            "| Val1 | Val2 |"
+        )
+
+        post = Post(content=ms_text)
+        result = post.rendered_content()
+
+        self.assertIsInstance(result, SafeString)
+        self.assertIn("<h1>Title</h1>", result)
+        self.assertIn("<strong>Bold</strong>", result)
+        self.assertIn("<pre><code>code block\n</code></pre>", result)
+        self.assertIn("<table>", result)
+        self.assertIn("<th>Col1</th>", result)
+        self.assertIn("<td>Val1</td>", result)
+
+    def test_empty_content(self):
+        post = Post(content="")
+        result = post.rendered_content()
+        self.assertEqual(result, "")
+
+    def test_xss_sanitization(self):
+        malicious_md = "Safe text <script>alert('xss')</script><img src=x onerror=alert(1)>"
+        post = Post(content=malicious_md)
+        result = post.rendered_content()
+
+        self.assertNotIn("<script>", result)
+        self.assertNotIn("<img>", result)
+        self.assertIn("Safe text", result)
+        self.assertIn("alert('xss')", result)
+
+    def test_user_directory_path_format(self):
+        mock_instance = Mock()
+        mock_instance.author.id = 42
+
+        path = user_directory_path(mock_instance, "cover.png")
+
+        self.assertEqual(path, "covers/42/cover.png")
+
+
+class PostDetailViewTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user1 = User(phone="+79876543211", username="user1")
+        cls.user1.set_password("user1")
+        cls.user1.save()
+
+        cls.user2 = User(phone="+79876543212", username="user2")
+        cls.user2.set_password("user2")
+        cls.user2.save()
+
+        cls.free_post = Post.objects.create(
+            title="Test Free Post",
+            cover="covers/test_free.png",
+            content="#Test  *Free* Post Content",
+            author=cls.user1,
+            price=0
+        )
+        cls.paid_post = Post.objects.create(
+            title="Test Paid Post",
+            cover="covers/test_paid.png",
+            content="#Test  *Paid* Post Content",
+            author=cls.user1,
+            price=0
+        )
+
+        cls.url_free_post = reverse("blog:post-detail", kwargs={"pk": cls.free_post.pk})
+        cls.url_paid_post = reverse("blog:post-detail", kwargs={"pk": cls.paid_post.pk})
+
+    def test_detail_view_status_and_template(self):
+        response = self.client.get(self.url_free_post)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "blog/post_detail.html")
+
+    def test_detail_view_context_and_content(self):
+        response = self.client.get(self.url_free_post)
+
+        self.assertEqual(response.context["post"], self.free_post)
+        self.assertContains(response, self.free_post.title)
+        self.assertContains(response, self.free_post.rendered_content())
+
+    def test_detail_view_404_for_nonexisting_post(self):
+        bad_url = reverse("blog:post-detail", kwargs={"pk": 999})
+        response = self.client.get(bad_url)
+
+        self.assertEqual(response.status_code, 404)
