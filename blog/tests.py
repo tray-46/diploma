@@ -1,12 +1,12 @@
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import RequestFactory, TestCase, SimpleTestCase
+from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils.safestring import SafeString
 
-from blog.models import Post, user_directory_path, Payment
+from blog.models import Post, user_directory_path
 from blog.views import PostListView
 
 User = get_user_model()
@@ -267,14 +267,14 @@ class PostDetailViewTests(TestCase):
             cover="covers/test_free.png",
             content="#Test  *Free* Post Content",
             author=cls.user1,
-            price=0
+            price=0,
         )
         cls.paid_post = Post.objects.create(
             title="Test Paid Post",
             cover="covers/test_paid.png",
             content="#Test  *Paid* Post Content",
             author=cls.user1,
-            price=0
+            price=0,
         )
 
         cls.url_free_post = reverse("blog:post-detail", kwargs={"pk": cls.free_post.pk})

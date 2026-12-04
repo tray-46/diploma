@@ -1,9 +1,8 @@
-import markdown
 import bleach
-from django.utils.safestring import mark_safe
-
+import markdown
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.utils.safestring import mark_safe
 
 User = get_user_model()
 
@@ -44,14 +43,15 @@ class Post(models.Model):
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Updated")
 
     def rendered_content(self):
-        html = markdown.markdown(self.content, extensions=['fenced_code', 'tables'])
-        return mark_safe(bleach.clean(
-            html,
-            tags=set(bleach.sanitizer.ALLOWED_TAGS) | set(
-                ['p', 'h1', 'h2', 'h3', 'pre', 'code', 'table', 'thead', 'tbody', 'tr',
-                 'th', 'td']),
-            strip=True
-        ))
+        html = markdown.markdown(self.content, extensions=["fenced_code", "tables"])
+        return mark_safe(
+            bleach.clean(
+                html,
+                tags=set(bleach.sanitizer.ALLOWED_TAGS)
+                | set(["p", "h1", "h2", "h3", "pre", "code", "table", "thead", "tbody", "tr", "th", "td"]),
+                strip=True,
+            )
+        )
 
 
 class Payment(models.Model):

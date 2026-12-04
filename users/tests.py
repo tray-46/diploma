@@ -41,6 +41,7 @@ class UserLoginViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.context["user"].is_authenticated)
 
+
 class RegisterViewTests(TestCase):
     def setUp(self):
         self.valid_form_data = {
@@ -82,6 +83,7 @@ class RegisterViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(User.objects.count(), 0)
         self.assertFormError(response.context["form"], "password2", "The two password fields didn’t match.")
+
 
 class UserModelTests(TestCase):
     def test_str_representation(self):
